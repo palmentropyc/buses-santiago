@@ -1,29 +1,13 @@
 import Link from "next/link";
 import { minutosAndando } from "@/lib/cerca.ts";
-import { destinos, type Indice } from "@/lib/destino.ts";
+import type { Indice } from "@/lib/destino.ts";
+import { filas, textoHablado } from "@/lib/hablado.ts";
 import { TELEFONO, type Textos } from "@/lib/textos.ts";
-import type { Linea, Llegada, Parada } from "@/lib/tipos.ts";
+import type { Llegada, Parada } from "@/lib/tipos.ts";
 import { Altavoz, Cuadrado, Poste, Telefono } from "./Iconos.tsx";
 import { colores, Placa } from "./Placa.tsx";
 
 export type ParadaVista = Parada & { metros?: number };
-
-type Fila = { linea: Linea; minutos: number; sitio: string };
-
-export function filas(ix: Indice, t: Textos, parada: string, llegadas: Llegada[]): Fila[] {
-  return llegadas.flatMap(({ linea: codigo, minutos }) => {
-    const linea = ix.lineas.get(codigo);
-    if (!linea) return [];
-    const { sitios, circular } = destinos(ix, parada, codigo);
-    return [{ linea, minutos, sitio: sitios.join(circular ? ` ${t.y} ` : ` ${t.o} `) }];
-  });
-}
-
-export function textoHablado(t: Textos, parada: Parada, lista: Fila[]): string {
-  const nombre = [parada.nombre, parada.detalle].filter(Boolean).join(", ");
-  if (!lista.length) return `${nombre}. ${t.sinBuses}.`;
-  return [`${nombre}.`, ...lista.slice(0, 5).map((f) => t.vozLinea(f.linea.numero, f.sitio, f.minutos))].join(" ");
-}
 
 const talla = (nombre: string) => (nombre.length <= 15 ? "grande" : nombre.length <= 24 ? "media" : "larga");
 

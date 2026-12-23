@@ -1,0 +1,35 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "mi autobús",
+      "intents": [
+        {
+          "name": "CuantoFaltaIntent",
+          "slots": [],
+          "samples": [
+            "cuánto falta para el bus",
+            "cuánto falta para el autobús",
+            "cuánto falta",
+            "cuánto le falta al bus",
+            "cuánto le falta al autobús",
+            "cuándo viene el bus",
+            "cuándo viene el autobús",
+            "cuándo llega el bus",
+            "cuándo llega el autobús",
+            "cuándo pasa el bus",
+            "cuándo pasa el autobús",
+            "qué autobuses vienen",
+            "qué autobús viene",
+            "a qué hora pasa el autobús"
+          ]
+        },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ],
+      "types": []
+    }
+  }
+}

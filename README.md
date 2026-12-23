@@ -39,7 +39,7 @@ donde una línea pasa en los dos sentidos se muestran los dos destinos.
 
 ## Comandos
 
-Hace falta Node 24 o posterior. No hay claves ni variables de entorno.
+Hace falta Node 24 o posterior. No hacen falta claves ni variables de entorno.
 
 ```sh
 npm install
@@ -56,6 +56,16 @@ npm run red     # regenera la copia de respaldo de la red
 una voz más natural (`gemini-3.8-flash-lite-tts`). La clave se guarda en el `localStorage` de ese móvil y las
 peticiones salen de él directamente al servicio elegido: ni el repositorio ni el servidor la ven. Si falla o
 tarda más de 6 segundos, lee la voz del móvil.
+
+## Alexa
+
+`/api/alexa` atiende una skill privada que lee los próximos autobuses de unas paradas fijas. Está apagada mientras
+no existan estas dos variables de entorno:
+
+- `ALEXA_SKILL_ID`: identificador de la skill. Solo se responde a esa, y con la firma de Amazon comprobada.
+- `ALEXA_PARADAS`: códigos de parada separados por comas, por ejemplo `000409,000410`.
+
+El modelo de voz está en `alexa/es-ES.json`.
 
 ## Licencia
 
