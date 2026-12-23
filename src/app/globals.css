@@ -1,0 +1,411 @@
+/*
+ * Todos los tamaños van en cqi (1 % del ancho de la pantalla), no en px ni rem.
+ * Con la letra del navegador ampliada, Safari estrecha la página: así el texto
+ * sigue ocupando lo mismo en el cristal y nunca se sale.
+ */
+:root {
+  color-scheme: light dark;
+  --papel: #ffffff;
+  --tinta: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #000000;
+    --tinta: #ffffff;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--cifras), var(--letra), -apple-system, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 1.2cqi solid var(--tinta);
+  outline-offset: -1.2cqi;
+  box-shadow: inset 0 0 0 2cqi var(--papel);
+}
+
+.app {
+  container-type: inline-size;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  font-size: 6cqi;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.pantalla > main {
+  flex: 1;
+}
+
+/* Cabecera: en qué parada estás */
+
+.cabecera {
+  padding: calc(env(safe-area-inset-top) + 3cqi) 4cqi 3.5cqi;
+  border-bottom: 1cqi solid var(--tinta);
+}
+
+.cabecera h1 {
+  font-size: 11.5cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.cabecera h1[data-talla="media"] {
+  font-size: 9.5cqi;
+}
+
+.cabecera h1[data-talla="larga"] {
+  font-size: 8cqi;
+}
+
+.cabecera p {
+  margin-top: 1.4cqi;
+  font-weight: 600;
+}
+
+/* Lista de autobuses: el número como en el rótulo y los minutos que faltan */
+
+.buses li,
+.paradas li {
+  border-bottom: 0.7cqi solid var(--tinta);
+}
+
+.bus {
+  display: grid;
+  grid-template-columns: 30cqi minmax(0, 1fr);
+  width: 100%;
+  min-height: 30cqi;
+}
+
+.placa {
+  display: grid;
+  place-items: center;
+  background: var(--linea);
+  color: var(--sobre-linea);
+  font-size: 23cqi;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.placa[data-largo="true"] {
+  font-size: 17.5cqi;
+  letter-spacing: -0.03em;
+}
+
+.cuando {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8cqi;
+  padding: 2.4cqi 3cqi 2.8cqi 4cqi;
+}
+
+.minutos {
+  font-size: 21cqi;
+  font-weight: 800;
+  line-height: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+
+.minutos small {
+  margin-inline-start: 0.22em;
+  font-size: 0.46em;
+  font-weight: 700;
+}
+
+.ya {
+  font-size: 15cqi;
+  font-weight: 800;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.sitio {
+  font-size: 7.2cqi;
+  font-weight: 600;
+  line-height: 1.08;
+}
+
+/* El que está llegando se pinta entero de su color: se ve sin leer. */
+.bus[data-llega="true"] {
+  background: var(--linea);
+  color: var(--sobre-linea);
+}
+
+/* Botones: siempre abajo, siempre los mismos */
+
+.barra {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 2.5cqi;
+  padding: 2.5cqi 2.5cqi max(2.5cqi, env(safe-area-inset-bottom));
+  background: var(--papel);
+  border-top: 1cqi solid var(--tinta);
+}
+
+.boton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqi;
+  min-height: 19cqi;
+  padding: 2cqi;
+  border: 1cqi solid var(--tinta);
+  border-radius: 4cqi;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 6.6cqi;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Icono encima del texto: así "Otra parada" cabe en una línea. */
+.barra .boton:not(:only-child) {
+  flex-direction: column;
+  gap: 0.8cqi;
+  min-height: 21cqi;
+  padding-inline: 0.5cqi;
+}
+
+.boton.claro {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.boton:active {
+  opacity: 0.7;
+}
+
+.icono {
+  flex: none;
+  width: 9cqi;
+  height: 9cqi;
+}
+
+/* Mensajes */
+
+.mensaje {
+  display: grid;
+  gap: 4cqi;
+  padding: 8cqi 4cqi;
+  font-size: 7cqi;
+  font-weight: 500;
+}
+
+.mensaje .titular {
+  font-size: 11cqi;
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.pie {
+  padding: 6cqi 4cqi;
+  font-size: 5cqi;
+  font-weight: 500;
+}
+
+.pie a {
+  display: inline-block;
+  padding: 1cqi 0;
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
+.aviso {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5cqi;
+  padding: calc(env(safe-area-inset-top) + 6cqi) 5cqi calc(env(safe-area-inset-bottom) + 6cqi);
+  font-size: 7.4cqi;
+  font-weight: 500;
+}
+
+.aviso h1 {
+  font-size: 13cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.aviso .acciones {
+  display: grid;
+  gap: 3.5cqi;
+}
+
+.aviso .boton {
+  min-height: 24cqi;
+  font-size: 8.4cqi;
+}
+
+.aviso .pie {
+  padding: 0;
+  font-size: 6cqi;
+}
+
+/* Una línea y su recorrido */
+
+.cabecera.linea {
+  background: var(--linea);
+  color: var(--sobre-linea);
+}
+
+.cabecera.linea h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqi 4cqi;
+}
+
+.cabecera.linea .numero {
+  font-size: 27cqi;
+  line-height: 0.9;
+}
+
+.cabecera.linea .sitio {
+  font-size: 8.5cqi;
+  font-weight: 700;
+}
+
+h2 {
+  padding: 5cqi 4cqi 2cqi;
+  font-size: 7cqi;
+  font-weight: 800;
+}
+
+.recorrido {
+  padding: 0 4cqi 6cqi;
+}
+
+.recorrido li {
+  padding: 2.8cqi 0;
+  border-bottom: 0.35cqi solid var(--tinta);
+  font-size: 7cqi;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.recorrido li:last-child {
+  border: 0;
+}
+
+.recorrido span,
+.paradas button > span {
+  display: block;
+  margin-top: 0.8cqi;
+  font-size: 5.6cqi;
+  font-weight: 500;
+}
+
+/* Elegir otra parada */
+
+.paradas button {
+  width: 100%;
+  padding: 4cqi;
+  line-height: 1.08;
+}
+
+.paradas strong {
+  font-size: 8.6cqi;
+  font-weight: 800;
+}
+
+.paradas button > .placas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqi;
+  margin-top: 2.6cqi;
+}
+
+.placas .placa,
+.placas .placa[data-largo="true"] {
+  min-width: 14cqi;
+  height: 12cqi;
+  padding: 0 2cqi;
+  border-radius: 1.6cqi;
+  font-size: 8.4cqi;
+}
+
+/* Ayuda: la lee quien instala la web a otra persona */
+
+.ayuda {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + 1.5rem) 1.25rem calc(env(safe-area-inset-bottom) + 3rem);
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+
+.ayuda h1 {
+  font-size: 2.4rem;
+  line-height: 1.05;
+}
+
+.ayuda h2 {
+  padding: 2rem 0 0.5rem;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.ayuda ol {
+  padding-inline-start: 1.6rem;
+  list-style: decimal;
+}
+
+.ayuda li,
+.ayuda p {
+  margin-top: 0.6rem;
+}
+
+.ayuda a {
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
