@@ -409,3 +409,43 @@ h2 {
   font-weight: 700;
   text-underline-offset: 0.18em;
 }
+
+.voz {
+  margin-block: 1rem;
+}
+
+.voz label {
+  display: block;
+  font-weight: 700;
+}
+
+.voz input {
+  width: 100%;
+  min-height: 3.4rem;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border: 3px solid var(--tinta);
+  border-radius: 0.8rem;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.voz .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+
+.voz .boton {
+  min-height: 3.6rem;
+  padding: 0.6rem 1rem;
+  border-width: 3px;
+  border-radius: 0.8rem;
+  font-size: 1.3rem;
+}
+
+.voz .boton:disabled {
+  opacity: 0.45;
+}

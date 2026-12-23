@@ -50,6 +50,13 @@ npm run red     # regenera la copia de respaldo de la red
 
 `/?parada=000409` fija una parada, sin usar la ubicación.
 
+## Voz
+
+«Escuchar» usa la voz del móvil. En «Ayuda» se puede pegar una clave de Gemini o de OpenRouter para que lea con
+una voz más natural (`gemini-3.8-flash-lite-tts`). La clave se guarda en el `localStorage` de ese móvil y las
+peticiones salen de él directamente al servicio elegido: ni el repositorio ni el servidor la ven. Si falla o
+tarda más de 6 segundos, lee la voz del móvil.
+
 ## Licencia
 
 Código: [MIT](LICENSE). Las cifras son de Overpass, con licencia [OFL](src/app/cifras-OFL.txt). Los datos de

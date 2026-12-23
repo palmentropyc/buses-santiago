@@ -6,6 +6,7 @@ import { contraste } from "../src/lib/color.ts";
 import { destinos, indexar, siguientesParadas } from "../src/lib/destino.ts";
 import { partirNombre } from "../src/lib/nombres.ts";
 import { leerTiempos } from "../src/lib/stela.ts";
+import { motivoDe, muestrasDe, peticionVoz } from "../src/lib/voz.ts";
 import type { Red } from "../src/lib/tipos.ts";
 
 const red: Red = JSON.parse(readFileSync(new URL("../src/data/red.json", import.meta.url), "utf8"));
@@ -76,4 +77,39 @@ test("los tiempos se ordenan y los de otra empresa se descartan", () => {
     ({ codigoParada: "000599", codigoLinea, minutos, esEmpresaPropia });
   assert.deepEqual(leerTiempos(["000599"], [t("000001", 9), t("000003", -1), t("000009", 1, false)]), {
     "000599": [{ linea: "000003", minutos: 0 }, { linea: "000001", minutos: 9 }] });
+});
+
+const juntar = async (r: Response) => {
+  const todo: number[] = [];
+  for await (const m of muestrasDe(r)) todo.push(...m);
+  return todo;
+};
+const enTrozos = (trozos: Uint8Array[], tipo: string) =>
+  new Response(new ReadableStream({ start(c) { trozos.forEach((t) => c.enqueue(t)); c.close(); } }), {
+    headers: { "content-type": tipo } });
+
+test("la voz llega bien aunque los trozos corten una muestra o un evento por la mitad", async () => {
+  const pcm = new Uint8Array(new Int16Array([0, 16384, -16384, -32768]).buffer);
+  const esperado = [0, 0.5, -0.5, -1];
+  assert.deepEqual(await juntar(enTrozos([pcm.slice(0, 3), pcm.slice(3, 4), pcm.slice(4)], "audio/pcm;rate=24000")), esperado);
+  const evento = (b: Uint8Array) => `event: step.delta\ndata: ${JSON.stringify({ event_type: "step.delta", delta: { type: "audio", data: btoa(String.fromCharCode(...b)) } })}\n\n`;
+  const flujo = new TextEncoder().encode(evento(pcm.slice(0, 5)) + evento(pcm.slice(5)) + "data: [DONE]\n\n");
+  assert.deepEqual(await juntar(enTrozos([flujo.slice(0, 40), flujo.slice(40)], "text/event-stream")), esperado);
+});
+
+test("cada clave va solo a su servicio y nunca en la dirección", () => {
+  const [gemini, g] = peticionVoz("AIza-prueba", "Hola", "es");
+  const [router, o] = peticionVoz("sk-or-v1-prueba", "Hola", "gl");
+  assert.equal(new URL(gemini).host, "generativelanguage.googleapis.com");
+  assert.equal(new URL(router).host, "openrouter.ai");
+  assert.ok(!gemini.includes("prueba") && !router.includes("prueba"));
+  assert.ok(!String(g.body).includes("AIza") && !String(o.body).includes("sk-or-"));
+});
+
+test("distingue una clave mala de una sin saldo", () => {
+  assert.equal(motivoDe(400, '{"error":{"message":"API key not valid."}}'), "clave");
+  assert.equal(motivoDe(401, ""), "clave");
+  assert.equal(motivoDe(402, ""), "saldo");
+  assert.equal(motivoDe(429, ""), "saldo");
+  assert.equal(motivoDe(500, ""), "otro");
 });

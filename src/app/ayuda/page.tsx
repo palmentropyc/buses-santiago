@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfigurarVoz } from "@/components/ConfigurarVoz.tsx";
 import { TELEFONO } from "@/lib/textos.ts";
 
 export const metadata: Metadata = { title: "Ayuda. Autobús Santiago" };
@@ -24,6 +25,21 @@ export default function Ayuda() {
         <li>Para que no pregunte cada vez: Ajustes, Apps, Safari, Ubicación, y marca «Permitir».</li>
       </ol>
 
+      <h2>Una voz más natural</h2>
+      <p>
+        «Escuchar» usa la voz del móvil. Con una clave de Gemini o de OpenRouter lee con una voz mucho más clara.
+        Si la clave falla o no hay conexión, vuelve sola a la voz del móvil.
+      </p>
+      <p>
+        Si la web está en la pantalla de inicio, ábrela desde ahí para poner la clave: Safari y la app guardan
+        sus datos por separado.
+      </p>
+      <ConfigurarVoz />
+      <p>
+        La clave se guarda solo en este móvil. Al escuchar, el nombre de la parada y sus autobuses se envían a
+        Google o a OpenRouter para convertirlos en voz.
+      </p>
+
       <h2>Hablar con una persona</h2>
       <p>
         Teléfono de atención de Stela Bus: <a href={`tel:${TELEFONO.replaceAll(" ", "")}`}>{TELEFONO}</a>.
@@ -42,7 +58,7 @@ export default function Ayuda() {
       </p>
 
       <h2>Tu ubicación</h2>
-      <p>No sale del móvil. La parada más cercana se calcula en el propio teléfono y no se guarda dónde estás.</p>
+      <p>Dónde estás no sale del móvil. La parada más cercana se calcula en el propio teléfono y no se guarda dónde estás.</p>
     </main>
   );
 }
