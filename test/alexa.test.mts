@@ -48,6 +48,8 @@ test("la cadena tiene que ser de Amazon, estar vigente y acabar en una autoridad
   assert.equal(certificadoValido(pem("falso") + pem("buena"), ahora, raices), null, "cadena rota");
   assert.equal(certificadoValido(pem("amazon"), ahora + 60 * 86_400_000, raices), null, "caducado");
   assert.equal(certificadoValido("", ahora, raices), null);
+  // Lo que venga detrás de una autoridad reconocida no importa: así son las cadenas de Amazon.
+  assert.ok(certificadoValido(pem("amazon") + pem("buena") + pem("ajena"), ahora, raices));
 });
 
 test("la firma cubre el cuerpo exacto", () => {

@@ -18,22 +18,26 @@ export function urlDeCertificado(texto: string | null): URL | null {
   return bien ? url : null;
 }
 
-/** El certificado de Amazon si la cadena es válida hasta una autoridad reconocida; si no, null. */
+/**
+ * El certificado de Amazon si la cadena es válida hasta una autoridad reconocida; si no, null.
+ * Basta con que algún eslabón lo sea: Amazon añade al final una autoridad antigua que Node ya no incluye.
+ */
 export function certificadoValido(
   pem: string, ahora = Date.now(), raices: readonly string[] = rootCertificates,
 ): X509Certificate | null {
   const cadena = (pem.match(/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g) ?? [])
     .map((c) => new X509Certificate(c));
   if (!cadena.length || !cadena[0].checkHost("echo-api.amazon.com")) return null;
-  if (!cadena.every((c) => Date.parse(c.validFrom) <= ahora && ahora <= Date.parse(c.validTo))) return null;
-  const emitido = (c: X509Certificate, por: X509Certificate) => c.checkIssued(por) && c.verify(por.publicKey);
-  if (!cadena.slice(1).every((por, i) => por.ca && emitido(cadena[i], por))) return null;
-  const ultimo = cadena.at(-1)!;
-  const reconocido = raices.some((r) => {
-    const raiz = new X509Certificate(r);
-    return raiz.fingerprint256 === ultimo.fingerprint256 || emitido(ultimo, raiz);
-  });
-  return reconocido ? cadena[0] : null;
+  const reconocidas = raices.map((r) => new X509Certificate(r));
+  const vigente = (c: X509Certificate) => Date.parse(c.validFrom) <= ahora && ahora <= Date.parse(c.validTo);
+  const emitido = (c: X509Certificate, por: X509Certificate) =>
+    por.ca && vigente(por) && c.checkIssued(por) && c.verify(por.publicKey);
+
+  for (const [i, c] of cadena.entries()) {
+    if (!vigente(c) || (i > 0 && !emitido(cadena[i - 1], c))) return null;
+    if (reconocidas.some((r) => (i > 0 && r.fingerprint256 === c.fingerprint256) || emitido(c, r))) return cadena[0];
+  }
+  return null;
 }
 
 export function firmaValida(cuerpo: string, firma: string | null, certificado: X509Certificate): boolean {
